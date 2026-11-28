@@ -2,11 +2,6 @@
 #include "physics.h"
 #include "util.h"
 
-// Special connection types
-const char CONN_STAIRS = 'S';
-const char CONN_LIFT1 = '1';
-const char CONN_LIFT2 = '2';
-
 
 // Check whether two rooms are directly connected.
 bool isDirectlyConnected(
@@ -51,16 +46,18 @@ bool isDirectlyConnected(
         return true;
     }
 
-    // Lift 1: Rooms 2 and 3, Floors 1 and 2.
-    if ((fromF == 1 && toF == 2) ||
-        (fromF == 2 && toF == 1))
+  // Lift 1 connects Floors 1 and 2.
+// It allows movement between Rooms 2 and 3.
+if ((fromF == 1 && toF == 2) ||
+    (fromF == 2 && toF == 1))
+{
+    if ((fromR == 2 || fromR == 3) &&
+        (toR == 2 || toR == 3))
     {
-        if (fromR == toR && (fromR == 2 || fromR == 3))
-        {
-            outConnType = CONN_LIFT1;
-            return true;
-        }
+        outConnType = CONN_LIFT1;
+        return true;
     }
+}
 
     // Lift 2: Room 4, Floors 2, 4 and 5.
     if (fromR == 4 && toR == 4 &&
@@ -118,14 +115,12 @@ bool canTraverse(
 
     return false;
 }
-
-
-// Update energy and time, keeping them between 0 and 100.
+// Update energy and time, keeping them between 0 and their maximums.
 void applyResourceDelta(int& energy, int& time,
                         int deltaEnergy, int deltaTime)
 {
-    energy = clampInt(energy + deltaEnergy, 0, 100);
-    time = clampInt(time + deltaTime, 0, 100);
+    energy = clampInt(energy + deltaEnergy, 0, MAX_ENERGY);
+    time = clampInt(time + deltaTime, 0, MAX_TIME);
 }
 
 
