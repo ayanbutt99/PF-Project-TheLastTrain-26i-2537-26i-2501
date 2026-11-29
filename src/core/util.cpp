@@ -1,5 +1,3 @@
-// Primitive helper utilities, clamping, and screen control
-
 #include "util.h"
 #include <iostream>
 #include <cstring>
