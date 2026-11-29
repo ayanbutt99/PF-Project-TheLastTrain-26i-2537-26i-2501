@@ -77,11 +77,8 @@ void printHeader(const char* title)
 
 
 // Clear the screen
+
 void clearScreen()
 {
-#ifdef _WIN32
     system("cls");
-#else
-    system("clear");
-#endif
 }
