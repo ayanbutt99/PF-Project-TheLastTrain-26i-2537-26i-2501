@@ -48,4 +48,9 @@ const int OBJ_MISSION_WON       = 14;
 const int OBJ_MISSION_FAILED    = 15;
 const int NUM_OBJECTIVES        = 16;
 
+//added by user (Special Connection types)
+const char CONN_STAIRS = 'S';
+const char CONN_LIFT1 = '1';
+const char CONN_LIFT2 = '2';
+
 #endif // STATE_H

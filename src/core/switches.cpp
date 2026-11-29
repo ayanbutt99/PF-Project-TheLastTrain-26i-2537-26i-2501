@@ -3,7 +3,7 @@
 #include "physics.h"
 #include "util.h"
 
-// Check whether Lift 1 can be used.
+// Lift 1 
 // Lift 1 connects Floors 1 and 2.
 bool canUseLift1(int fromFloor, int toFloor)
 {

@@ -1,6 +1,7 @@
 #ifndef LEVEL_H
 #define LEVEL_H
 
+
 #include "state.h"
 
 // Building & Level Parsing using primitive parallel arrays
@@ -20,4 +21,5 @@ bool validateStartingRoom(int startFloor, int startRoom,
 
 const char* getEntityName(char entitySymbol);
 
+ 
 #endif // LEVEL_H
