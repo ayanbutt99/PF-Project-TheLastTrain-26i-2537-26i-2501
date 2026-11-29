@@ -1,18 +1,18 @@
 ========== THE LAST TRAIN ==========
 
 Result: DEFEAT
-Final Score: 20
-Remaining Energy: 87
-Remaining Time: 41
+Final Score: 0
+Remaining Energy: 100
+Remaining Time: 50
 
 OBJECTIVE CHECKLIST
-Master Key Collected: Completed
-Clue 4 Found: Completed
+Master Key Collected: Not Completed
+Clue 4 Found: Not Completed
 Clue 2 Found: Not Completed
 Clue 7 Found: Not Completed
 Cabinet Unlocked: Not Completed
 Train Key Collected: Not Completed
-Fuse Collected: Completed
+Fuse Collected: Not Completed
 Fuse Installed: Not Completed
 Lift Pass Collected: Not Completed
 Lift 2 Activated: Not Completed

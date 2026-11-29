@@ -25,7 +25,12 @@ bool isDirectlyConnected(
         if (fromR - toR != 1 && toR - fromR != 1)
             return false;
 
-        int index = (fromR < toR) ? fromR - 1 : toR - 1;
+        int index;
+
+   if (fromR < toR)
+      index = fromR - 1;
+   else
+      index = toR - 1;
 
         outConnType = horizontalConn[fromF - 1][index];
 
