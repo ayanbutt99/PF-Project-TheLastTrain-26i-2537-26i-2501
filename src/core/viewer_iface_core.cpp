@@ -89,23 +89,10 @@ void renderRoomDetails(int floor, int room,
 
 
 // Display an ASCII representation of the building.
+
 void renderAsciiBuilding(int playerFloor, int playerRoom)
 {
-    // Connector table:
-    // Each row represents one floor.
-    // Each column represents the connection between
-    // R1-R2, R2-R3 and R3-R4.
-
-    const char* connectors[NUM_FLOORS][ROOMS_PER_FLOOR - 1] =
-    {
-        {"W", "L1", "D"},  // Floor 1
-        {"D", "L1", "D"},  // Floor 2
-        {"L", "W", "D"},   // Floor 3
-        {"W", "#", "D"},   // Floor 4
-        {"D", "D", "W"}    // Floor 5
-    };
-
-    cout << "\n========== BUILDING MAP ==========\n";
+    cout << "\nASCII Building Representation:\n";
 
     // Display floors from Floor 5 to Floor 1.
     for (int f = NUM_FLOORS; f >= 1; f--)
@@ -114,79 +101,64 @@ void renderAsciiBuilding(int playerFloor, int playerRoom)
 
         for (int r = 1; r <= ROOMS_PER_FLOOR; r++)
         {
-            // Display the room label.
-            cout << "[F" << f << "-R" << r;
-
-            // Mark the player's current location.
+            // Display player position.
             if (f == playerFloor && r == playerRoom)
-                cout << "*";
+            {
+                cout << "[P]";
+            }
+            else
+            {
+                cout << "[ ]";
+            }
 
-            cout << "]";
-
-            // Display the actual connection.
+            // Add space between rooms.
             if (r < ROOMS_PER_FLOOR)
             {
-                cout << " --"
-                     << connectors[f - 1][r - 1]
-                     << "-- ";
+                cout << " ";
             }
         }
 
         cout << '\n';
     }
-
-    // Display connection legend.
-    cout << "\nLegend: D = Door | W = Window | L = Locked Door"
-         << " | # = Solid Wall | L1 = Lift 1\n";
-
-    cout << "Stairs: S1 (F1-R1 to F2-R1), "
-         << "S2 (F2-R1 to F3-R1), "
-         << "S3 (F4-R1 to F5-R1)\n";
-
-    cout << "Lift 2: F2-R4, F4-R4 and F5-R4\n";
-
-    cout << "* = Player's Current Location\n";
-
-    cout << "==================================\n";
 }
 
 
-// Display the objectives checklist.
+
 void renderObjectivesChecklist(const bool objectives[NUM_OBJECTIVES])
 {
     const char* objectiveNames[NUM_OBJECTIVES] =
     {
-        "Master Key Collected",
-        "Clue 4 Found",
-        "Clue 2 Found",
-        "Clue 7 Found",
+        "Master Key",
+        "Clue 4",
+        "Clue 2",
+        "Clue 7",
         "Cabinet Unlocked",
-        "Train Key Collected",
+        "Train Key",
         "Fuse Collected",
         "Fuse Installed",
-        "Lift Pass Collected",
-        "Lift 2 Activated",
+        "Lift Pass",
+        "Lift 2 Operational",
         "Passenger Rescued",
-        "Cat Carrier Collected",
+        "Cat Carrier",
         "Cat Secured",
         "Train Prepared",
-        "Mission Won",
+        "Mission Victory",
         "Mission Failed"
     };
 
-    cout << "\n========== OBJECTIVES CHECKLIST ==========\n";
+    cout << "Objectives Checklist:\n";
 
     for (int i = 0; i < NUM_OBJECTIVES; i++)
     {
-        cout << i + 1 << ". " << objectiveNames[i] << " : ";
-
         if (objectives[i])
-            cout << "Completed";
+        {
+            cout << "[X] ";
+        }
         else
-            cout << "Not Completed";
+        {
+            cout << "[ ] ";
+        }
 
-        cout << '\n';
+        cout << objectiveNames[i] << '\n';
     }
-
-    cout << "==========================================\n";
 }
