@@ -207,13 +207,12 @@ bool loadInitialState(
     if (filename == nullptr)
         return false;
 
-    // open the state file
     ifstream file(filename);
 
     if (!file.is_open())
         return false;
 
-    // set the default values first
+    // Set default values.
     playerFloor = 1;
     playerRoom = 1;
     energy = INITIAL_ENERGY;
@@ -222,58 +221,47 @@ bool loadInitialState(
     inventoryCount = 0;
     emergencyTripsLeft = 0;
 
-    // clear the inventory
+    // Clear inventory.
     for (int i = 0; i < MAX_INVENTORY_CAPACITY; i++)
-    {
         inventory[i] = ENT_NONE;
-    }
 
-    // reset all objectives
+    // Reset objectives.
     for (int i = 0; i < NUM_OBJECTIVES; i++)
-    {
         objectives[i] = false;
-    }
 
     string line;
 
-    // go through the file line by line
     while (getline(file, line))
     {
-        // find where the key and value are split
-        size_t colon = line.find(':');
+        int colon = -1;
 
-        if (colon == string::npos)
+        // Find the colon.
+        for (int i = 0; i < (int)line.length(); i++)
+        {
+            if (line[i] == ':')
+            {
+                colon = i;
+                break;
+            }
+        }
+
+        if (colon == -1)
             continue;
 
-        // get the key and its value
+        // Read key and value.
         string key = line.substr(0, colon);
         string value = line.substr(colon + 1);
 
-        // clean up the key
-        size_t first = key.find_first_not_of(" \t\r\n");
-        size_t last = key.find_last_not_of(" \t\r\n");
+        // Remove spaces from the beginning of key.
+        while (key.length() > 0 && key[0] == ' ')
+            key.erase(0, 1);
 
-        if (first == string::npos)
-            continue;
-
-        key = key.substr(first, last - first + 1);
-
-        // clean up the value
-        first = value.find_first_not_of(" \t\r\n");
-
-        if (first == string::npos)
-        {
-            value = "";
-        }
-        else
-        {
-            last = value.find_last_not_of(" \t\r\n");
-            value = value.substr(first, last - first + 1);
-        }
+        // Remove spaces from the beginning of value.
+        while (value.length() > 0 && value[0] == ' ')
+            value.erase(0, 1);
 
         int number;
 
-        // get the starting energy
         if (key == "INITIAL_ENERGY")
         {
             if (!parseInteger(value, number))
@@ -281,8 +269,6 @@ bool loadInitialState(
 
             energy = clampInt(number, 0, MAX_ENERGY);
         }
-
-        // get the starting time
         else if (key == "INITIAL_TIME")
         {
             if (!parseInteger(value, number))
@@ -290,30 +276,18 @@ bool loadInitialState(
 
             time = clampInt(number, 0, MAX_TIME);
         }
-
-        // get the starting score
         else if (key == "INITIAL_SCORE")
         {
-            if (!parseInteger(value, number))
-                return false;
-
-            if (number < 0)
+            if (!parseInteger(value, number) || number < 0)
                 return false;
 
             score = number;
         }
-
-        // check the starting room setting
         else if (key == "START_ROOM")
         {
-            if (value == "PLAYER_SELECTS")
-            {
-                playerFloor = 1;
-                playerRoom = 1;
-            }
+            playerFloor = 1;
+            playerRoom = 1;
         }
-
-        // load the starting inventory
         else if (key == "INITIAL_INVENTORY")
         {
             if (value != "NONE")
@@ -322,85 +296,76 @@ bool loadInitialState(
                 {
                     char item = value[i];
 
-                    if (item == ' ' || item == ',')
-                        continue;
-
-                    // check the item before adding it
-                    if (!addItem(inventory, inventoryCount, item))
-                        return false;
+                    if (item != ' ' && item != ',')
+                    {
+                        if (!addItem(inventory, inventoryCount, item))
+                            return false;
+                    }
                 }
             }
         }
-
-        // check if the passenger was rescued
         else if (key == "PASSENGER_RESCUED")
         {
-            objectives[OBJ_PASSENGER_RESCUED] = (value == "YES");
+            if (value == "YES")
+                objectives[OBJ_PASSENGER_RESCUED] = true;
         }
-
-        // check if the cat was rescued
         else if (key == "CAT_RESCUED")
         {
-            objectives[OBJ_CAT_SECURED] = (value == "YES");
+            if (value == "YES")
+                objectives[OBJ_CAT_SECURED] = true;
         }
-
-        // load the collected clues
         else if (key == "CLUES_COLLECTED")
         {
-            objectives[OBJ_CLUE_4] =
-                (value.find('4') != string::npos);
+            for (int i = 0; i < (int)value.length(); i++)
+            {
+                if (value[i] == '4')
+                    objectives[OBJ_CLUE_4] = true;
 
-            objectives[OBJ_CLUE_2] =
-                (value.find('2') != string::npos);
+                else if (value[i] == '2')
+                    objectives[OBJ_CLUE_2] = true;
 
-            objectives[OBJ_CLUE_7] =
-                (value.find('7') != string::npos);
+                else if (value[i] == '7')
+                    objectives[OBJ_CLUE_7] = true;
+            }
         }
-
-        // check the cabinet status
         else if (key == "CABINET_UNLOCKED")
         {
-            objectives[OBJ_CABINET_UNLOCKED] = (value == "YES");
+            if (value == "YES")
+                objectives[OBJ_CABINET_UNLOCKED] = true;
         }
-
-        // check whether the train key was collected
         else if (key == "TRAIN_KEY_COLLECTED")
         {
-            objectives[OBJ_TRAIN_KEY] = (value == "YES");
+            if (value == "YES")
+                objectives[OBJ_TRAIN_KEY] = true;
         }
-
-        // check the fuse status
         else if (key == "FUSE_INSTALLED")
         {
-            objectives[OBJ_FUSE_INSTALLED] = (value == "YES");
-
             if (value == "YES")
+            {
+                objectives[OBJ_FUSE_INSTALLED] = true;
                 objectives[OBJ_FUSE_COLLECTED] = true;
+            }
         }
-
-        // check the lift pass
         else if (key == "LIFT_PASS_COLLECTED")
         {
-            objectives[OBJ_LIFT_PASS] = (value == "YES");
+            if (value == "YES")
+                objectives[OBJ_LIFT_PASS] = true;
         }
-
-        // check if the train is ready
         else if (key == "TRAIN_PREPARED")
         {
-            objectives[OBJ_TRAIN_PREPARED] = (value == "YES");
+            if (value == "YES")
+                objectives[OBJ_TRAIN_PREPARED] = true;
         }
     }
 
     file.close();
 
-    // lift 2 is available after installing the fuse
-    // the lift pass is checked inside canTraverse()
-    objectives[OBJ_LIFT2_ACTIVE] =
-        objectives[OBJ_FUSE_INSTALLED];
+    // Activate Lift 2 after installing the fuse.
+    if (objectives[OBJ_FUSE_INSTALLED])
+        objectives[OBJ_LIFT2_ACTIVE] = true;
 
     return true;
 }
-
 
 // make sure the chosen room can be reached
 bool validateStartingRoom(
