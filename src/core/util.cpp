@@ -19,7 +19,7 @@ int clampInt(int val, int minVal, int maxVal)
 
 
 
-// Remove whitespace from the start and end
+// Remove whitespace from the Start and End
 void trimWhitespace(char* str)
 {
     if (str == nullptr || str[0] == '\0')
