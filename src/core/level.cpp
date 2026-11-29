@@ -8,7 +8,7 @@
 using namespace std;
 
 
-// Convert a string into an integer safely.
+// turn the text into a number
 bool parseInteger(const string& text, int& number)
 {
     if (text.empty())
@@ -47,7 +47,7 @@ bool parseInteger(const string& text, int& number)
     return true;
 }
 
-// Check whether an entity symbol is valid.
+// check if this is a valid entity
 bool isValidEntity(char ch)
 {
     if (ch == ENT_MASTER_KEY ||
@@ -74,7 +74,7 @@ bool isValidEntity(char ch)
 }
 
 
-// Load the building map and its entities.
+// load the map from the file
 bool loadBuildingMap(
     const char* filename,
     char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1],
@@ -82,7 +82,7 @@ bool loadBuildingMap(
     int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR])
 {
     
-    // Initialize entity counts.
+    // reset the entity counts
     for (int f = 0; f < NUM_FLOORS; f++)
     {
         for (int r = 0; r < ROOMS_PER_FLOOR; r++)
@@ -91,7 +91,7 @@ bool loadBuildingMap(
         }
     }
 
-    // Initialize room entities.
+    // clear the room entities
     for (int f = 0; f < NUM_FLOORS; f++)
     {
         for (int r = 0; r < ROOMS_PER_FLOOR; r++)
@@ -103,7 +103,7 @@ bool loadBuildingMap(
         }
     }
 
-    // Initialize horizontal connections.
+    // clear the connections
     for (int f = 0; f < NUM_FLOORS; f++)
     {
         for (int c = 0; c < ROOMS_PER_FLOOR - 1; c++)
@@ -112,7 +112,7 @@ bool loadBuildingMap(
         }
     }
 
-    // Open building file.
+    // open the map file
    if (filename == nullptr)
         return false;
 
@@ -125,7 +125,7 @@ bool loadBuildingMap(
 
     while (getline(file, line))
        {
-        // Find the position of each "F#-R#" label on this line.
+        // get the positions of the room labels
         int pos[ROOMS_PER_FLOOR];
         int count = 0;
         int floorNum = 0;
@@ -140,13 +140,13 @@ bool loadBuildingMap(
             }
         }
 
-        // Skip legend or unrelated lines.
+        // ignore lines that are not floor data
         if (count != ROOMS_PER_FLOOR || floorNum < 1 || floorNum > NUM_FLOORS)
             continue;
 
         int f = floorNum - 1;
 
-        // Connections: first symbol between two labels.
+        // get the connection between each pair of rooms
         for (int r = 0; r < ROOMS_PER_FLOOR - 1; r++)
         {
             for (int i = pos[r] + 5; i < pos[r + 1]; i++)
@@ -162,7 +162,7 @@ bool loadBuildingMap(
             }
         }
 
-        // Entities are on the next line.
+        // the entities are listed on the next line
         if (!getline(file, entityLine))
             break;
 
@@ -171,7 +171,7 @@ bool loadBuildingMap(
         int room = 0;
         for (int i = pos[0]; i < (int)entityLine.length(); i++)
         {
-            // Move to the next room once we pass its label position.
+            // move to the next room when its label starts
             while (room < ROOMS_PER_FLOOR - 1 && i >= pos[room + 1])
                 room++;
 
@@ -182,7 +182,7 @@ bool loadBuildingMap(
         }
     }
 
-    // Second Energy Pack in F1-R4 if only one was found.
+    // add the second energy pack if the file only has one
     int packs = 0;
     for (int i = 0; i < entityCounts[0][3]; i++)
         if (roomEntities[0][3][i] == ENT_ENERGY_PACK)
@@ -194,7 +194,7 @@ bool loadBuildingMap(
     return floorsLoaded == NUM_FLOORS;
 }
 
-// Load the initial game state.
+// load the saved starting values
 bool loadInitialState(
     const char* filename,
     int& playerFloor, int& playerRoom,
@@ -207,13 +207,13 @@ bool loadInitialState(
     if (filename == nullptr)
         return false;
 
-    // Open the initial state file.
+    // open the state file
     ifstream file(filename);
 
     if (!file.is_open())
         return false;
 
-    // Set default game values.
+    // set the default values first
     playerFloor = 1;
     playerRoom = 1;
     energy = INITIAL_ENERGY;
@@ -222,13 +222,13 @@ bool loadInitialState(
     inventoryCount = 0;
     emergencyTripsLeft = 0;
 
-    // Initialize inventory.
+    // clear the inventory
     for (int i = 0; i < MAX_INVENTORY_CAPACITY; i++)
     {
         inventory[i] = ENT_NONE;
     }
 
-    // Initialize objectives.
+    // reset all objectives
     for (int i = 0; i < NUM_OBJECTIVES; i++)
     {
         objectives[i] = false;
@@ -236,20 +236,20 @@ bool loadInitialState(
 
     string line;
 
-    // Read the file one line at a time.
+    // go through the file line by line
     while (getline(file, line))
     {
-        // Find the colon separating key and value.
+        // find where the key and value are split
         size_t colon = line.find(':');
 
         if (colon == string::npos)
             continue;
 
-        // Separate setting name and value.
+        // get the key and its value
         string key = line.substr(0, colon);
         string value = line.substr(colon + 1);
 
-        // Remove whitespace from the key.
+        // clean up the key
         size_t first = key.find_first_not_of(" \t\r\n");
         size_t last = key.find_last_not_of(" \t\r\n");
 
@@ -258,7 +258,7 @@ bool loadInitialState(
 
         key = key.substr(first, last - first + 1);
 
-        // Remove whitespace from the value.
+        // clean up the value
         first = value.find_first_not_of(" \t\r\n");
 
         if (first == string::npos)
@@ -273,7 +273,7 @@ bool loadInitialState(
 
         int number;
 
-        // Read energy.
+        // get the starting energy
         if (key == "INITIAL_ENERGY")
         {
             if (!parseInteger(value, number))
@@ -282,7 +282,7 @@ bool loadInitialState(
             energy = clampInt(number, 0, MAX_ENERGY);
         }
 
-        // Read time.
+        // get the starting time
         else if (key == "INITIAL_TIME")
         {
             if (!parseInteger(value, number))
@@ -291,7 +291,7 @@ bool loadInitialState(
             time = clampInt(number, 0, MAX_TIME);
         }
 
-        // Read score.
+        // get the starting score
         else if (key == "INITIAL_SCORE")
         {
             if (!parseInteger(value, number))
@@ -303,7 +303,7 @@ bool loadInitialState(
             score = number;
         }
 
-        // Read starting room.
+        // check the starting room setting
         else if (key == "START_ROOM")
         {
             if (value == "PLAYER_SELECTS")
@@ -313,7 +313,7 @@ bool loadInitialState(
             }
         }
 
-        // Read initial inventory.
+        // load the starting inventory
         else if (key == "INITIAL_INVENTORY")
         {
             if (value != "NONE")
@@ -325,26 +325,26 @@ bool loadInitialState(
                     if (item == ' ' || item == ',')
                         continue;
 
-                    // Validate and add the item.
+                    // check the item before adding it
                     if (!addItem(inventory, inventoryCount, item))
                         return false;
                 }
             }
         }
 
-        // Read passenger rescue status.
+        // check if the passenger was rescued
         else if (key == "PASSENGER_RESCUED")
         {
             objectives[OBJ_PASSENGER_RESCUED] = (value == "YES");
         }
 
-        // Read cat rescue status.
+        // check if the cat was rescued
         else if (key == "CAT_RESCUED")
         {
             objectives[OBJ_CAT_SECURED] = (value == "YES");
         }
 
-        // Read collected clues.
+        // load the collected clues
         else if (key == "CLUES_COLLECTED")
         {
             objectives[OBJ_CLUE_4] =
@@ -357,19 +357,19 @@ bool loadInitialState(
                 (value.find('7') != string::npos);
         }
 
-        // Read cabinet status.
+        // check the cabinet status
         else if (key == "CABINET_UNLOCKED")
         {
             objectives[OBJ_CABINET_UNLOCKED] = (value == "YES");
         }
 
-        // Read train key status.
+        // check whether the train key was collected
         else if (key == "TRAIN_KEY_COLLECTED")
         {
             objectives[OBJ_TRAIN_KEY] = (value == "YES");
         }
 
-        // Read Fuse status.
+        // check the fuse status
         else if (key == "FUSE_INSTALLED")
         {
             objectives[OBJ_FUSE_INSTALLED] = (value == "YES");
@@ -378,13 +378,13 @@ bool loadInitialState(
                 objectives[OBJ_FUSE_COLLECTED] = true;
         }
 
-        // Read Lift Pass status.
+        // check the lift pass
         else if (key == "LIFT_PASS_COLLECTED")
         {
             objectives[OBJ_LIFT_PASS] = (value == "YES");
         }
 
-        // Read train preparation status.
+        // check if the train is ready
         else if (key == "TRAIN_PREPARED")
         {
             objectives[OBJ_TRAIN_PREPARED] = (value == "YES");
@@ -393,8 +393,8 @@ bool loadInitialState(
 
     file.close();
 
-    // Lift 2 becomes active when the Fuse is installed.
-    // canTraverse() separately checks for the Lift Pass.
+    // lift 2 is available after installing the fuse
+    // the lift pass is checked inside canTraverse()
     objectives[OBJ_LIFT2_ACTIVE] =
         objectives[OBJ_FUSE_INSTALLED];
 
@@ -402,12 +402,12 @@ bool loadInitialState(
 }
 
 
-// Validate starting room using reachability.
+// make sure the chosen room can be reached
 bool validateStartingRoom(
     int startFloor, int startRoom,
     const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1])
 {
-    // Check starting floor and room boundaries.
+    // make sure the floor and room numbers are valid
     if (startFloor < 1 || startFloor > NUM_FLOORS ||
         startRoom < 1 || startRoom > ROOMS_PER_FLOOR)
     {
@@ -416,7 +416,7 @@ bool validateStartingRoom(
 
     bool visited[NUM_FLOORS][ROOMS_PER_FLOOR] = {};
 
-    // Queue for exploring connected rooms.
+    // these arrays are used for the BFS queue
     int queueFloor[TOTAL_ROOMS];
     int queueRoom[TOTAL_ROOMS];
 
@@ -424,14 +424,14 @@ bool validateStartingRoom(
     int rear = 0;
     int reachedRooms = 1;
 
-    // Add starting room.
+    // start from the selected room
     queueFloor[rear] = startFloor;
     queueRoom[rear] = startRoom;
     rear++;
 
     visited[startFloor - 1][startRoom - 1] = true;
 
-    // Explore connected rooms.
+    // visit the rooms connected to this one
     while (front < rear)
     {
         int currentFloor = queueFloor[front];
@@ -439,7 +439,7 @@ bool validateStartingRoom(
 
         front++;
 
-        // Check all 20 rooms.
+        // check each room on every floor
         for (int f = 1; f <= NUM_FLOORS; f++)
         {
             for (int r = 1; r <= ROOMS_PER_FLOOR; r++)
@@ -465,12 +465,12 @@ bool validateStartingRoom(
         }
     }
 
-    // All 20 rooms must be reachable.
+    // the map is valid only if every room can be reached
     return reachedRooms == TOTAL_ROOMS;
 }
 
 
-// Return the name of an entity.
+// get the display name for this entity
 const char* getEntityName(char entitySymbol)
 {
     switch (entitySymbol)
