@@ -18,7 +18,7 @@ int clampInt(int val, int minVal, int maxVal)
 }
 
 
-// Remove spaces from the start and end
+
 // Remove whitespace from the start and end
 void trimWhitespace(char* str)
 {
@@ -77,11 +77,8 @@ void printHeader(const char* title)
 
 
 // Clear the screen
+
 void clearScreen()
 {
-#ifdef _WIN32
     system("cls");
-#else
-    system("clear");
-#endif
 }
