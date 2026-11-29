@@ -1,12 +1,12 @@
 ========== THE LAST TRAIN ==========
 
 Result: DEFEAT
-Final Score: 0
+Final Score: 10
 Remaining Energy: 95
-Remaining Time: 47
+Remaining Time: 46
 
 OBJECTIVE CHECKLIST
-Master Key Collected: Not Completed
+Master Key Collected: Completed
 Clue 4 Found: Not Completed
 Clue 2 Found: Not Completed
 Clue 7 Found: Not Completed

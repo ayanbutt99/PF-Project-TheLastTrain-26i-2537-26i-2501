@@ -1,4 +1,3 @@
-// Terminal UI and dashboard rendering using primitive parameters
 
 #include "viewer_iface.h"
 #include "util.h"
@@ -9,7 +8,7 @@
 using namespace std;
 
 
-// Display player information and inventory.
+// Show the player's current status and inventory.
 void renderDashboard(int playerFloor, int playerRoom, int energy, int time,
                      int score,
                      const char inventory[MAX_INVENTORY_CAPACITY],
@@ -44,14 +43,14 @@ void renderDashboard(int playerFloor, int playerRoom, int energy, int time,
 }
 
 
-// Display entities present in a particular room.
+// Show the items available in the selected room.
 void renderRoomDetails(int floor, int room,
                        const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                        int entityCount)
 {
     cout << "\n========== ROOM DETAILS ==========\n";
 
-    // Validate floor and room numbers.
+    // Check if the entered floor and room are valid.
     if (floor < 1 || floor > NUM_FLOORS ||
         room < 1 || room > ROOMS_PER_FLOOR)
     {
@@ -59,7 +58,7 @@ void renderRoomDetails(int floor, int room,
         return;
     }
 
-    // Validate entity count.
+    // Make sure the entity count is within the limit.
     if (entityCount < 0 || entityCount > MAX_ENTITIES_PER_ROOM)
     {
         cout << "Invalid entity count.\n";
@@ -88,20 +87,19 @@ void renderRoomDetails(int floor, int room,
 }
 
 
-// Display an ASCII representation of the building.
-
+// Draw the building using simple ASCII characters.
 void renderAsciiBuilding(int playerFloor, int playerRoom)
 {
     cout << "\nASCII Building Representation:\n";
 
-    // Display floors from Floor 5 to Floor 1.
+    // Start from the top floor and move down.
     for (int f = NUM_FLOORS; f >= 1; f--)
     {
         cout << "Floor " << f << ": ";
 
         for (int r = 1; r <= ROOMS_PER_FLOOR; r++)
         {
-            // Display player position.
+            // Mark the room where the player is standing.
             if (f == playerFloor && r == playerRoom)
             {
                 cout << "[P]";
@@ -111,7 +109,7 @@ void renderAsciiBuilding(int playerFloor, int playerRoom)
                 cout << "[ ]";
             }
 
-            // Add space between rooms.
+            // Leave a gap between each room.
             if (r < ROOMS_PER_FLOOR)
             {
                 cout << " ";
@@ -123,7 +121,7 @@ void renderAsciiBuilding(int playerFloor, int playerRoom)
 }
 
 
-
+// Show which objectives have been completed.
 void renderObjectivesChecklist(const bool objectives[NUM_OBJECTIVES])
 {
     const char* objectiveNames[NUM_OBJECTIVES] =
