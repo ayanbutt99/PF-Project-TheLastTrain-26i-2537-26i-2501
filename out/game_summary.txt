@@ -2,8 +2,8 @@
 
 Result: DEFEAT
 Final Score: 0
-Remaining Energy: 100
-Remaining Time: 50
+Remaining Energy: 95
+Remaining Time: 47
 
 OBJECTIVE CHECKLIST
 Master Key Collected: Not Completed
