@@ -2,11 +2,11 @@
 
 Result: DEFEAT
 Final Score: 0
-Remaining Energy: 95
-Remaining Time: 47
+Remaining Energy: 100
+Remaining Time: 50
 
 OBJECTIVE CHECKLIST
-Master Key Collected: Not Completed
+Master Key Collected: Completed
 Clue 4 Found: Not Completed
 Clue 2 Found: Not Completed
 Clue 7 Found: Not Completed
