@@ -1,4 +1,3 @@
-
 #include "level.h"
 #include "physics.h"
 #include "util.h"
@@ -82,8 +81,7 @@ bool loadBuildingMap(
     char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
     int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR])
 {
-    bool loadedFloors[NUM_FLOORS] = {false};
-
+    
     // Initialize entity counts.
     for (int f = 0; f < NUM_FLOORS; f++)
     {
@@ -115,166 +113,86 @@ bool loadBuildingMap(
     }
 
     // Open building file.
-    if (filename == nullptr)
+   if (filename == nullptr)
         return false;
 
     ifstream file(filename);
-
     if (!file.is_open())
         return false;
 
-    string line;
+    string line, entityLine;
+    int floorsLoaded = 0;
 
     while (getline(file, line))
-    {
-        int floorIndex = -1;
+       {
+        // Find the position of each "F#-R#" label on this line.
+        int pos[ROOMS_PER_FLOOR];
+        int count = 0;
+        int floorNum = 0;
 
-        // Identify the floor.
-        if (line.find("F5-R1") != string::npos)
-            floorIndex = 4;
-        else if (line.find("F4-R1") != string::npos)
-            floorIndex = 3;
-        else if (line.find("F3-R1") != string::npos)
-            floorIndex = 2;
-        else if (line.find("F2-R1") != string::npos)
-            floorIndex = 1;
-        else if (line.find("F1-R1") != string::npos)
-            floorIndex = 0;
+        for (int i = 0; i + 3 < (int)line.length(); i++)
+        {
+            if (line[i] == 'F' && line[i + 2] == '-' && line[i + 3] == 'R'
+                && count < ROOMS_PER_FLOOR)
+            {
+                floorNum = line[i + 1] - '0';
+                pos[count++] = i;
+            }
+        }
 
-        if (floorIndex == -1)
+        // Skip legend or unrelated lines.
+        if (count != ROOMS_PER_FLOOR || floorNum < 1 || floorNum > NUM_FLOORS)
             continue;
 
-        // Require the fourth room label to skip legend lines.
-        string fourthRoom = "F" + to_string(floorIndex + 1) + "-R4";
+        int f = floorNum - 1;
 
-        if (line.find(fourthRoom) == string::npos)
-            continue;
-
-        // Read connections between adjacent rooms.
+        // Connections: first symbol between two labels.
         for (int r = 0; r < ROOMS_PER_FLOOR - 1; r++)
         {
-            string room1 = "F" + to_string(floorIndex + 1)
-                         + "-R" + to_string(r + 1);
-
-            string room2 = "F" + to_string(floorIndex + 1)
-                         + "-R" + to_string(r + 2);
-
-            size_t pos1 = line.find(room1);
-            size_t pos2 = line.find(room2);
-
-            if (pos1 == string::npos || pos2 == string::npos)
-                continue;
-
-            for (size_t i = pos1 + room1.length(); i < pos2; i++)
+            for (int i = pos[r] + 5; i < pos[r + 1]; i++)
             {
                 char ch = line[i];
+                bool isLiftLabel = (ch == 'L' && (line[i + 1] == '1' || line[i + 1] == '2'));
 
-                if (ch == 'D' || ch == 'W' ||
-                    ch == 'L' || ch == '#')
+                if ((ch == 'D' || ch == 'W' || ch == 'L' || ch == '#') && !isLiftLabel)
                 {
-                    // Ignore Lift 1 and Lift 2 labels.
-                    if (ch == 'L' && i + 1 < pos2 &&
-                        (line[i + 1] == '1' || line[i + 1] == '2'))
-                    {
-                        continue;
-                    }
-
-                    horizontalConn[floorIndex][r] = ch;
+                    horizontalConn[f][r] = ch;
                     break;
                 }
             }
         }
 
-        // Read the entity row below the floor labels.
-        string entityLine;
-
+        // Entities are on the next line.
         if (!getline(file, entityLine))
-            continue;
+            break;
 
-        loadedFloors[floorIndex] = true;
+        floorsLoaded++;
 
-        // Extract entities room by room.
-        for (int r = 0; r < ROOMS_PER_FLOOR; r++)
+        int room = 0;
+        for (int i = pos[0]; i < (int)entityLine.length(); i++)
         {
-            string roomLabel = "F" + to_string(floorIndex + 1)
-                             + "-R" + to_string(r + 1);
+            // Move to the next room once we pass its label position.
+            while (room < ROOMS_PER_FLOOR - 1 && i >= pos[room + 1])
+                room++;
 
-            size_t start = line.find(roomLabel);
-
-            if (start == string::npos)
-                continue;
-
-            size_t end;
-
-            if (r < ROOMS_PER_FLOOR - 1)
+            if (isValidEntity(entityLine[i]) && entityCounts[f][room] < MAX_ENTITIES_PER_ROOM)
             {
-                string nextRoom = "F" + to_string(floorIndex + 1)
-                                + "-R" + to_string(r + 2);
-
-                end = line.find(nextRoom);
-            }
-            else
-            {
-                end = entityLine.length();
-            }
-
-            if (end == string::npos)
-                continue;
-
-            // Scan the entity row for valid symbols.
-            for (size_t i = start;
-                 i < end && i < entityLine.length(); i++)
-            {
-                char ch = entityLine[i];
-
-                if (isValidEntity(ch))
-                {
-                    if (entityCounts[floorIndex][r] <
-                        MAX_ENTITIES_PER_ROOM)
-                    {
-                        roomEntities[floorIndex][r]
-                            [entityCounts[floorIndex][r]] = ch;
-
-                        entityCounts[floorIndex][r]++;
-                    }
-                }
-            }
-        }
-
-        // Add the second Energy Pack in F1-R4 if only one was found.
-        if (floorIndex == 0)
-        {
-            int energyPackCount = 0;
-
-            for (int i = 0; i < entityCounts[0][3]; i++)
-            {
-                if (roomEntities[0][3][i] == ENT_ENERGY_PACK)
-                    energyPackCount++;
-            }
-
-            if (energyPackCount == 1 &&
-                entityCounts[0][3] < MAX_ENTITIES_PER_ROOM)
-            {
-                roomEntities[0][3]
-                    [entityCounts[0][3]] = ENT_ENERGY_PACK;
-
-                entityCounts[0][3]++;
+                roomEntities[f][room][entityCounts[f][room]++] = entityLine[i];
             }
         }
     }
 
-    file.close();
+    // Second Energy Pack in F1-R4 if only one was found.
+    int packs = 0;
+    for (int i = 0; i < entityCounts[0][3]; i++)
+        if (roomEntities[0][3][i] == ENT_ENERGY_PACK)
+            packs++;
 
-    // All five floors must be loaded.
-    for (int f = 0; f < NUM_FLOORS; f++)
-    {
-        if (!loadedFloors[f])
-            return false;
-    }
+    if (packs == 1 && entityCounts[0][3] < MAX_ENTITIES_PER_ROOM)
+        roomEntities[0][3][entityCounts[0][3]++] = ENT_ENERGY_PACK;
 
-    return true;
+    return floorsLoaded == NUM_FLOORS;
 }
-
 
 // Load the initial game state.
 bool loadInitialState(
